@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yarn Calculator – Midnight Stitches</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Georgia', serif;
+      background: #1a0533;
+      color: #f0e6ff;
+      min-height: 100vh;
+    }
+
+    /* NAV */
+    nav {
+      background: #2d1b69;
+      padding: 14px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #4c2a8a;
+    }
+
+    .nav-brand {
+      font-size: 1.2rem;
+      color: #e9c8ff;
+      letter-spacing: 0.05em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+    }
+
+    .nav-links a {
+      color: #c4b5fd;
+      text-decoration: none;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-family: 'Arial', sans-serif;
+      font-size: 0.85rem;
+      transition: background 0.2s;
+    }
+
+    .nav-links a:hover { background: #4c2a8a; }
+    .nav-links a.active { background: #c4469e; color: #fff; }
+
+    /* HERO */
+    .hero {
+      text-align: center;
+      padding: 60px 20px 40px;
+    }
+
+    .hero-eyebrow {
+      font-family: 'Arial', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #a78bfa;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-size: 2.8rem;
+      color: #f0e6ff;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      color: #b89dce;
+      font-size: 1rem;
+      max-width: 500px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    /* CALCULATOR CARD */
+    .calc-wrapper {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 20px 80px;
+    }
+
+    .calc-card {
+      background: #fff;
+      border-radius: 20px;
+      overflow: hidden;
+      color: #1a0533;
+    }
+
+    .calc-body {
+      padding: 36px 40px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      font-family: 'Arial', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #7c4da0;
+    }
+
+    select, input[type="number"] {
+      padding: 10px 14px;
+      border: 1.5px solid #e8d5f5;
+      border-radius: 10px;
+      font-family: 'Georgia', serif;
+      font-size: 0.95rem;
+      color: #2d1b69;
+      background: #fdf8ff;
+      appearance: none;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    select:focus, input:focus {
+      outline: none;
+      border-color: #a78bfa;
+    }
+
+    .size-hint {
+      font-family: 'Arial', sans-serif;
+      font-size: 0.75rem;
+      color: #9a7ab8;
+      margin-top: 2px;
+    }
+
+    .calc-btn {
+      width: 100%;
+      padding: 14px;
+      background: #2d1b69;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Georgia', serif;
+      font-size: 1.05rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 8px;
+    }
+
+    .calc-btn:hover { background: #c4469e; }
+
+    /* RESULTS */
+    .results {
+      display: none;
+      border-top: 1.5px solid #e8d5f5;
+      margin-top: 28px;
+      padding-top: 28px;
+    }
+
+    .results.visible { display: block; }
+
+    .results-title {
+      font-family: 'Arial', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #7c4da0;
+      margin-bottom: 16px;
+    }
+
+    .result-main {
+      background: linear-gradient(135deg, #2d1b69, #5b21b6);
+      border-radius: 14px;
+      padding: 24px 28px;
+      color: #fff;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .result-label {
+      font-family: 'Arial', sans-serif;
+      font-size: 0.8rem;
+      opacity: 0.75;
+      letter-spacing: 0.05em;
+    }
+
+    .result-yards {
+      font-size: 3rem;
+      font-weight: bold;
+      line-height: 1;
+    }
+
+    .result-unit {
+      font-family: 'Arial', sans-serif;
+      font-size: 0.85rem;
+      opacity: 0.75;
+    }
+
+    .result-skeins {
+      text-align: right;
+    }
+
+    .result-skein-num {
+      font-size: 2rem;
+    }
+
+    .result-breakdown {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: #f9f0ff;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .stat-label {
+      font-family: 'Arial', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #7c4da0;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.1rem;
+      color: #2d1b69;
+    }
+
+    .tips-box {
+      background: #fff8e7;
+      border-left: 3px solid #f59e0b;
+      border-radius: 0 10px 10px 0;
+      padding: 14px 16px;
+    }
+
+    .tips-box p {
+      font-family: 'Arial', sans-serif;
+      font-size: 0.85rem;
+      color: #78350f;
+      line-height: 1.6;
+    }
+
+    .tips-box strong { color: #92400e; }
+
+    /* FOOTER */
+    .calc-footer {
+      background: #f9f0ff;
+      padding: 16px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-top: 1px solid #e8d5f5;
+    }
+
+    .calc-footer p {
+      font-family: 'Arial', sans-serif;
+      font-size: 0.8rem;
+      color: #7c4da0;
+    }
+
+    .calc-footer a {
+      color: #c4469e;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    @media (max-width: 540px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .result-breakdown { grid-template-columns: 1fr 1fr; }
+      .calc-body { padding: 24px 20px; }
+      .hero h1 { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <span class="nav-brand">✦ Midnight Stitches</span>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="#">Yarns</a>
+      <a href="#">Patterns</a>
+      <a href="calculator.html" class="active">Calculator</a>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <p class="hero-eyebrow">✦ Free Tool ✦</p>
+    <h1>Yarn Calculator</h1>
+    <p>Estimate exactly how much yarn you need before you cast on. No more mid-project panic runs to the store.</p>
+  </div>
+
+  <div class="calc-wrapper">
+    <div class="calc-card">
+      <div class="calc-body">
+
+        <div class="form-grid">
+
+          <div class="field">
+            <label for="project">Project Type</label>
+            <select id="project" onchange="updateSizes()">
+              <option value="">— Select a project —</option>
+              <optgroup label="Accessories">
+                <option value="beanie">Beanie</option>
+                <option value="scarf">Scarf</option>
+                <option value="cowl">Cowl / Infinity Scarf</option>
+                <option value="mittens">Mittens</option>
+                <option value="socks">Socks</option>
+                <option value="gloves">Gloves</option>
+              </optgroup>
+              <optgroup label="Garments">
+                <option value="sweater">Sweater</option>
+                <option value="cardigan">Cardigan</option>
+                <option value="vest">Vest</option>
+              </optgroup>
+              <optgroup label="Home & Baby">
+                <option value="baby_blanket">Baby Blanket</option>
+                <option value="throw_blanket">Throw Blanket</option>
+                <option value="dishcloth">Dishcloth</option>
+                <option value="tote_bag">Tote Bag</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="size">Size</label>
+            <select id="size" disabled>
+              <option value="">— Select project first —</option>
+            </select>
+            <span class="size-hint" id="size-hint"></span>
+          </div>
+
+          <div class="field">
+            <label for="weight">Yarn Weight</label>
+            <select id="weight">
+              <option value="">— Select weight —</option>
+              <option value="lace">Lace (0)</option>
+              <option value="fingering">Fingering / Sock (1)</option>
+              <option value="sport">Sport (2)</option>
+              <option value="dk">DK / Light Worsted (3)</option>
+              <option value="worsted">Worsted (4)</option>
+              <option value="bulky">Bulky (5)</option>
+              <option value="super_bulky">Super Bulky (6)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="skein_yardage">Skein Yardage</label>
+            <input type="number" id="skein_yardage" placeholder="e.g. 400" min="1" max="3000" />
+            <span class="size-hint">Check your yarn label for yards per skein</span>
+          </div>
+
+          <div class="field full">
+            <label for="buffer">Safety Buffer</label>
+            <select id="buffer">
+              <option value="1.10">+10% (simple projects)</option>
+              <option value="1.15" selected>+15% (recommended)</option>
+              <option value="1.20">+20% (complex patterns)</option>
+              <option value="1.25">+25% (colorwork / cables)</option>
+            </select>
+          </div>
+
+        </div>
+
+        <button class="calc-btn" onclick="calculate()">✦ Calculate My Yarn</button>
+
+        <div class="results" id="results">
+          <p class="results-title">Your Estimate</p>
+
+          <div class="result-main">
+            <div>
+              <p class="result-label">Total yardage needed</p>
+              <p class="result-yards" id="out-yards">—</p>
+              <p class="result-unit">yards</p>
+            </div>
+            <div class="result-skeins">
+              <p class="result-label">Skeins to buy</p>
+              <p class="result-skein-num" id="out-skeins">—</p>
+              <p class="result-unit">skeins</p>
+            </div>
+          </div>
+
+          <div class="result-breakdown">
+            <div class="stat-box">
+              <p class="stat-label">Base yards</p>
+              <p class="stat-value" id="out-base">—</p>
+            </div>
+            <div class="stat-box">
+              <p class="stat-label">Buffer added</p>
+              <p class="stat-value" id="out-buffer">—</p>
+            </div>
+            <div class="stat-box">
+              <p class="stat-label">Per skein</p>
+              <p class="stat-value" id="out-per-skein">—</p>
+            </div>
+          </div>
+
+          <div class="tips-box" id="tips-box">
+            <p id="tips-text"></p>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="calc-footer">
+        <p>Estimates based on standard gauge — always swatch first!</p>
+        <p><a href="index.html">← Back to shop</a></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Size options per project
+    // Adults are unisex (XS–3XL); kids by age group; some projects have other size dimensions
+    const sizeOptions = {
+      beanie: [
+        { value: 'baby_0_3m',   label: 'Baby – 0 to 3 months' },
+        { value: 'baby_3_6m',   label: 'Baby – 3 to 6 months' },
+        { value: 'baby_6_12m',  label: 'Baby – 6 to 12 months' },
+        { value: 'kids_1_2y',   label: 'Kids – 1 to 2 years' },
+        { value: 'kids_3_5y',   label: 'Kids – 3 to 5 years' },
+        { value: 'kids_6_10y',  label: 'Kids – 6 to 10 years' },
+        { value: 'kids_11_14y', label: 'Kids – 11 to 14 years' },
+        { value: 'adult_xs_s',  label: 'Adult – XS / S (unisex)' },
+        { value: 'adult_m_l',   label: 'Adult – M / L (unisex)' },
+        { value: 'adult_xl_3xl',label: 'Adult – XL / 2XL / 3XL (unisex)' },
+      ],
+      scarf: [
+        { value: 'short',    label: 'Short (40–50 in)' },
+        { value: 'standard', label: 'Standard (60 in)' },
+        { value: 'long',     label: 'Long (72+ in)' },
+      ],
+      cowl: [
+        { value: 'single',   label: 'Single loop' },
+        { value: 'double',   label: 'Double loop / infinity' },
+      ],
+      mittens: [
+        { value: 'kids_1_3y',  label: 'Kids – 1 to 3 years' },
+        { value: 'kids_4_7y',  label: 'Kids – 4 to 7 years' },
+        { value: 'kids_8_12y', label: 'Kids – 8 to 12 years' },
+        { value: 'adult_s_m',  label: 'Adult – S / M (unisex)' },
+        { value: 'adult_l_xl', label: 'Adult – L / XL (unisex)' },
+      ],
+      socks: [
+        { value: 'baby',       label: 'Baby (0 to 12 months)' },
+        { value: 'kids_2_5y',  label: 'Kids – 2 to 5 years' },
+        { value: 'kids_6_10y', label: 'Kids – 6 to 10 years' },
+        { value: 'adult_s_m',  label: 'Adult – S / M (unisex, shoe 5–9)' },
+        { value: 'adult_l_xl', label: 'Adult – L / XL (unisex, shoe 10–14)' },
+      ],
+      gloves: [
+        { value: 'kids_4_8y',  label: 'Kids – 4 to 8 years' },
+        { value: 'kids_9_13y', label: 'Kids – 9 to 13 years' },
+        { value: 'adult_s_m',  label: 'Adult – S / M (unisex)' },
+        { value: 'adult_l_xl', label: 'Adult – L / XL (unisex)' },
+      ],
+      sweater: [
+        { value: 'kids_2_3y',  label: 'Kids – 2 to 3 years' },
+        { value: 'kids_4_6y',  label: 'Kids – 4 to 6 years' },
+        { value: 'kids_7_10y', label: 'Kids – 7 to 10 years' },
+        { value: 'kids_11_14y',label: 'Kids – 11 to 14 years' },
+        { value: 'adult_xs',   label: 'Adult – XS (unisex)' },
+        { value: 'adult_s',    label: 'Adult – S (unisex)' },
+        { value: 'adult_m',    label: 'Adult – M (unisex)' },
+        { value: 'adult_l',    label: 'Adult – L (unisex)' },
+        { value: 'adult_xl',   label: 'Adult – XL (unisex)' },
+        { value: 'adult_2xl',  label: 'Adult – 2XL (unisex)' },
+        { value: 'adult_3xl',  label: 'Adult – 3XL (unisex)' },
+      ],
+      cardigan: [
+        { value: 'kids_2_4y',  label: 'Kids – 2 to 4 years' },
+        { value: 'kids_5_8y',  label: 'Kids – 5 to 8 years' },
+        { value: 'kids_9_13y', label: 'Kids – 9 to 13 years' },
+        { value: 'adult_xs_s', label: 'Adult – XS / S (unisex)' },
+        { value: 'adult_m_l',  label: 'Adult – M / L (unisex)' },
+        { value: 'adult_xl_2xl',label:'Adult – XL / 2XL (unisex)' },
+        { value: 'adult_3xl',  label: 'Adult – 3XL (unisex)' },
+      ],
+      vest: [
+        { value: 'kids_3_6y',  label: 'Kids – 3 to 6 years' },
+        { value: 'kids_7_12y', label: 'Kids – 7 to 12 years' },
+        { value: 'adult_xs_s', label: 'Adult – XS / S (unisex)' },
+        { value: 'adult_m_l',  label: 'Adult – M / L (unisex)' },
+        { value: 'adult_xl_3xl',label:'Adult – XL / 2XL / 3XL (unisex)' },
+      ],
+      baby_blanket: [
+        { value: 'preemie',  label: 'Preemie (14×14 in)' },
+        { value: 'newborn',  label: 'Newborn (30×30 in)' },
+        { value: 'standard', label: 'Standard (36×36 in)' },
+        { value: 'large',    label: 'Large (40×50 in)' },
+      ],
+      throw_blanket: [
+        { value: 'lap',      label: 'Lap throw (36×48 in)' },
+        { value: 'standard', label: 'Standard (50×60 in)' },
+        { value: 'large',    label: 'Large (60×80 in)' },
+      ],
+      dishcloth: [
+        { value: 'small',    label: 'Small (7×7 in)' },
+        { value: 'standard', label: 'Standard (9×9 in)' },
+      ],
+      tote_bag: [
+        { value: 'small',    label: 'Small tote' },
+        { value: 'standard', label: 'Standard market tote' },
+        { value: 'large',    label: 'Large tote' },
+      ],
+    };
+
+    // Yardage data: key = "project:size", value = { weight: baseYards }
+    // null = not recommended for that weight
+    const yardageTable = {
+      'beanie:baby_0_3m':    { lace:200, fingering:130, sport:100, dk:80,  worsted:65,  bulky:40,  super_bulky:null },
+      'beanie:baby_3_6m':    { lace:240, fingering:160, sport:120, dk:95,  worsted:75,  bulky:48,  super_bulky:null },
+      'beanie:baby_6_12m':   { lace:280, fingering:190, sport:145, dk:110, worsted:90,  bulky:55,  super_bulky:null },
+      'beanie:kids_1_2y':    { lace:320, fingering:220, sport:165, dk:130, worsted:105, bulky:65,  super_bulky:45 },
+      'beanie:kids_3_5y':    { lace:370, fingering:250, sport:190, dk:150, worsted:120, bulky:75,  super_bulky:52 },
+      'beanie:kids_6_10y':   { lace:420, fingering:290, sport:220, dk:170, worsted:135, bulky:85,  super_bulky:58 },
+      'beanie:kids_11_14y':  { lace:470, fingering:330, sport:250, dk:195, worsted:155, bulky:98,  super_bulky:68 },
+      'beanie:adult_xs_s':   { lace:550, fingering:370, sport:280, dk:220, worsted:175, bulky:110, super_bulky:75 },
+      'beanie:adult_m_l':    { lace:600, fingering:400, sport:305, dk:240, worsted:190, bulky:120, super_bulky:82 },
+      'beanie:adult_xl_3xl': { lace:660, fingering:440, sport:335, dk:265, worsted:210, bulky:132, super_bulky:90 },
+
+      'scarf:short':    { lace:500, fingering:380, sport:290, dk:230, worsted:170, bulky:105, super_bulky:70 },
+      'scarf:standard': { lace:800, fingering:600, sport:450, dk:350, worsted:260, bulky:160, super_bulky:108 },
+      'scarf:long':     { lace:1200, fingering:900, sport:680, dk:540, worsted:400, bulky:250, super_bulky:165 },
+
+      'cowl:single':  { lace:400, fingering:300, sport:225, dk:175, worsted:135, bulky:85,  super_bulky:58 },
+      'cowl:double':  { lace:600, fingering:450, sport:340, dk:265, worsted:200, bulky:125, super_bulky:85 },
+
+      'mittens:kids_1_3y':  { lace:100, fingering:75,  sport:58,  dk:45,  worsted:36,  bulky:null, super_bulky:null },
+      'mittens:kids_4_7y':  { lace:150, fingering:110, sport:85,  dk:65,  worsted:52,  bulky:null, super_bulky:null },
+      'mittens:kids_8_12y': { lace:200, fingering:145, sport:110, dk:88,  worsted:70,  bulky:null, super_bulky:null },
+      'mittens:adult_s_m':  { lace:280, fingering:200, sport:152, dk:120, worsted:95,  bulky:null, super_bulky:null },
+      'mittens:adult_l_xl': { lace:340, fingering:245, sport:185, dk:145, worsted:115, bulky:null, super_bulky:null },
+
+      'socks:baby':      { lace:150, fingering:100, sport:80,  dk:null, worsted:null, bulky:null, super_bulky:null },
+      'socks:kids_2_5y': { lace:250, fingering:175, sport:135, dk:null, worsted:null, bulky:null, super_bulky:null },
+      'socks:kids_6_10y':{ lace:340, fingering:240, sport:185, dk:null, worsted:null, bulky:null, super_bulky:null },
+      'socks:adult_s_m': { lace:480, fingering:350, sport:265, dk:null, worsted:null, bulky:null, super_bulky:null },
+      'socks:adult_l_xl':{ lace:560, fingering:400, sport:305, dk:null, worsted:null, bulky:null, super_bulky:null },
+
+      'gloves:kids_4_8y':  { lace:180, fingering:130, sport:98,  dk:78,  worsted:null, bulky:null, super_bulky:null },
+      'gloves:kids_9_13y': { lace:250, fingering:180, sport:135, dk:108, worsted:null, bulky:null, super_bulky:null },
+      'gloves:adult_s_m':  { lace:380, fingering:270, sport:205, dk:160, worsted:null, bulky:null, super_bulky:null },
+      'gloves:adult_l_xl': { lace:450, fingering:320, sport:245, dk:190, worsted:null, bulky:null, super_bulky:null },
+
+      'sweater:kids_2_3y':   { lace:900,  fingering:700,  sport:530,  dk:420,  worsted:330,  bulky:210,  super_bulky:150 },
+      'sweater:kids_4_6y':   { lace:1200, fingering:950,  sport:720,  dk:570,  worsted:440,  bulky:280,  super_bulky:200 },
+      'sweater:kids_7_10y':  { lace:1600, fingering:1250, sport:950,  dk:750,  worsted:580,  bulky:370,  super_bulky:265 },
+      'sweater:kids_11_14y': { lace:2000, fingering:1600, sport:1200, dk:950,  worsted:740,  bulky:470,  super_bulky:335 },
+      'sweater:adult_xs':    { lace:2600, fingering:2000, sport:1550, dk:1220, worsted:960,  bulky:610,  super_bulky:435 },
+      'sweater:adult_s':     { lace:2900, fingering:2300, sport:1750, dk:1380, worsted:1080, bulky:685,  super_bulky:490 },
+      'sweater:adult_m':     { lace:3200, fingering:2550, sport:1940, dk:1530, worsted:1200, bulky:760,  super_bulky:545 },
+      'sweater:adult_l':     { lace:3600, fingering:2850, sport:2175, dk:1715, worsted:1350, bulky:855,  super_bulky:610 },
+      'sweater:adult_xl':    { lace:4000, fingering:3200, sport:2450, dk:1930, worsted:1520, bulky:960,  super_bulky:685 },
+      'sweater:adult_2xl':   { lace:4500, fingering:3600, sport:2750, dk:2170, worsted:1710, bulky:1080, super_bulky:770 },
+      'sweater:adult_3xl':   { lace:5000, fingering:4000, sport:3050, dk:2400, worsted:1900, bulky:1200, super_bulky:855 },
+
+      'cardigan:kids_2_4y':   { lace:1000, fingering:780,  sport:590,  dk:465,  worsted:365,  bulky:230,  super_bulky:165 },
+      'cardigan:kids_5_8y':   { lace:1400, fingering:1100, sport:830,  dk:655,  worsted:515,  bulky:325,  super_bulky:235 },
+      'cardigan:kids_9_13y':  { lace:1900, fingering:1500, sport:1135, dk:895,  worsted:705,  bulky:445,  super_bulky:320 },
+      'cardigan:adult_xs_s':  { lace:3200, fingering:2550, sport:1940, dk:1530, worsted:1200, bulky:760,  super_bulky:545 },
+      'cardigan:adult_m_l':   { lace:3900, fingering:3100, sport:2360, dk:1860, worsted:1465, bulky:925,  super_bulky:660 },
+      'cardigan:adult_xl_2xl':{ lace:4600, fingering:3680, sport:2800, dk:2210, worsted:1740, bulky:1100, super_bulky:785 },
+      'cardigan:adult_3xl':   { lace:5200, fingering:4160, sport:3170, dk:2500, worsted:1970, bulky:1245, super_bulky:888 },
+
+      'vest:kids_3_6y':    { lace:700,  fingering:540,  sport:410,  dk:325,  worsted:255,  bulky:160,  super_bulky:115 },
+      'vest:kids_7_12y':   { lace:1000, fingering:780,  sport:590,  dk:465,  worsted:365,  bulky:230,  super_bulky:165 },
+      'vest:adult_xs_s':   { lace:1400, fingering:1100, sport:835,  dk:660,  worsted:520,  bulky:328,  super_bulky:235 },
+      'vest:adult_m_l':    { lace:1700, fingering:1350, sport:1025, dk:810,  worsted:635,  bulky:402,  super_bulky:288 },
+      'vest:adult_xl_3xl': { lace:2100, fingering:1680, sport:1275, dk:1005, worsted:792,  bulky:500,  super_bulky:358 },
+
+      'baby_blanket:preemie':  { lace:400,  fingering:300,  sport:230,  dk:180,  worsted:140,  bulky:90,  super_bulky:62 },
+      'baby_blanket:newborn':  { lace:800,  fingering:600,  sport:455,  dk:360,  worsted:280,  bulky:178, super_bulky:125 },
+      'baby_blanket:standard': { lace:1100, fingering:820,  sport:625,  dk:490,  worsted:385,  bulky:245, super_bulky:172 },
+      'baby_blanket:large':    { lace:1600, fingering:1200, sport:910,  dk:720,  worsted:565,  bulky:358, super_bulky:252 },
+
+      'throw_blanket:lap':      { lace:2400, fingering:1800, sport:1370, dk:1080, worsted:850,  bulky:538, super_bulky:382 },
+      'throw_blanket:standard': { lace:4000, fingering:3000, sport:2280, dk:1800, worsted:1415, bulky:896, super_bulky:637 },
+      'throw_blanket:large':    { lace:6500, fingering:4875, sport:3705, dk:2925, worsted:2300, bulky:1456,super_bulky:1035 },
+
+      'dishcloth:small':    { lace:100, fingering:75,  sport:58,  dk:45,  worsted:35,  bulky:null, super_bulky:null },
+      'dishcloth:standard': { lace:160, fingering:120, sport:90,  dk:72,  worsted:56,  bulky:null, super_bulky:null },
+
+      'tote_bag:small':    { lace:350, fingering:260, sport:198, dk:156, worsted:122, bulky:78,  super_bulky:null },
+      'tote_bag:standard': { lace:550, fingering:415, sport:315, dk:248, worsted:195, bulky:124, super_bulky:null },
+      'tote_bag:large':    { lace:750, fingering:565, sport:430, dk:338, worsted:266, bulky:168, super_bulky:null },
+    };
+
+    const tips = {
+      socks:         'Socks work best in fingering or sport weight — thicker yarns are uncomfortable inside shoes.',
+      mittens:       'Fingering through DK weight gives the best warmth-to-bulk ratio for mittens.',
+      gloves:        'Fingering or sport weight gives the best stitch definition for fingers.',
+      throw_blanket: 'Big project! Buy all skeins from the same dye lot to avoid color variation between batches.',
+      sweater:       'Gauge is everything for garments. Always knit a 4×4 inch swatch and wash it before starting.',
+      cardigan:      'Add ~100 extra yards if your pattern includes button bands or a collar.',
+      baby_blanket:  'Cotton or superwash wool is ideal — baby blankets need to survive lots of washing.',
+      beanie:        'Colorwork beanies (Fair Isle, stripes) typically need 20–30% more yarn total.',
+    };
+
+    function updateSizes() {
+      const project = document.getElementById('project').value;
+      const sizeSelect = document.getElementById('size');
+      const hint = document.getElementById('size-hint');
+
+      sizeSelect.innerHTML = '';
+      if (!project) {
+        sizeSelect.innerHTML = '<option value="">— Select project first —</option>';
+        sizeSelect.disabled = true;
+        hint.textContent = '';
+        return;
+      }
+
+      const sizes = sizeOptions[project] || [];
+      sizeSelect.innerHTML = '<option value="">— Select a size —</option>';
+      sizes.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.value;
+        opt.textContent = s.label;
+        sizeSelect.appendChild(opt);
+      });
+      sizeSelect.disabled = false;
+
+      const hasKids = sizes.some(s => s.value.startsWith('kids') || s.value.startsWith('baby'));
+      hint.textContent = hasKids ? 'Adult sizes are unisex' : '';
+
+      document.getElementById('results').classList.remove('visible');
+    }
+
+    function calculate() {
+      const project = document.getElementById('project').value;
+      const size    = document.getElementById('size').value;
+      const weight  = document.getElementById('weight').value;
+      const skeinYds = parseFloat(document.getElementById('skein_yardage').value);
+      const buffer  = parseFloat(document.getElementById('buffer').value);
+
+      if (!project || !size || !weight) {
+        alert('Please fill in project, size, and yarn weight!');
+        return;
+      }
+
+      const key = project + ':' + size;
+      const base = yardageTable[key]?.[weight];
+
+      if (!base) {
+        alert('That yarn weight isn\'t recommended for this project and size. Try a lighter weight!');
+        return;
+      }
+
+      const total = Math.round(base * buffer);
+      const bufferAdded = total - base;
+
+      document.getElementById('out-base').textContent = base.toLocaleString() + ' yds';
+      document.getElementById('out-buffer').textContent = '+' + bufferAdded.toLocaleString() + ' yds';
+      document.getElementById('out-yards').textContent = total.toLocaleString();
+
+      if (skeinYds && skeinYds > 0) {
+        const skeins = Math.ceil(total / skeinYds);
+        document.getElementById('out-skeins').textContent = skeins;
+        document.getElementById('out-per-skein').textContent = Math.round(skeinYds).toLocaleString() + ' yds';
+      } else {
+        document.getElementById('out-skeins').textContent = '—';
+        document.getElementById('out-per-skein').textContent = 'Enter yardage above';
+      }
+
+      const tipText = tips[project] || 'Always buy one extra skein when in doubt — you can return unused skeins, but running short mid-project is painful!';
+      document.getElementById('tips-text').innerHTML = '<strong>✦ Pro tip:</strong> ' + tipText;
+
+      const resultsEl = document.getElementById('results');
+      resultsEl.classList.add('visible');
+      resultsEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  </script>
+
+</body>
+</html>
