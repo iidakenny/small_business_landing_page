@@ -1,2 +1,2 @@
-const ital_font_size = document.querySelector('i').innerHTML;
-ital_font_size.style.fontSize = '20px';
+const ital_element = document.querySelector('i');
+ital_element.style.fontSize = '20px';
